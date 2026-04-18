@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import matplotlib
 import textwrap
 import math
-import matplotlib_fontja
+import japanize_matplotlib
 
 st.set_page_config(page_title="因果探索 for 経営意思決定", layout="wide")
 st.title("🔍 因果探索 for 経営意思決定")
