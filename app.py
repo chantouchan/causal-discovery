@@ -9,22 +9,24 @@ from matplotlib import font_manager
 import textwrap
 import math
 import os
+import urllib.request
 
-# フォント設定（同梱のNotoSansJPを使用）
-font_path = os.path.join(os.path.dirname(__file__), "NotoSansJP-Regular.ttf")
-if os.path.exists(font_path):
+# フォント設定
+@st.cache_resource
+def setup_font():
+    font_dir = "/tmp/fonts"
+    font_path = os.path.join(font_dir, "NotoSansJP-Regular.ttf")
+    if not os.path.exists(font_path):
+        os.makedirs(font_dir, exist_ok=True)
+        url = "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansjp/NotoSansJP%5Bwght%5D.ttf"
+        urllib.request.urlretrieve(url, font_path)
     font_manager.fontManager.addfont(font_path)
     prop = font_manager.FontProperties(fname=font_path)
     matplotlib.rcParams['font.family'] = prop.get_name()
-else:
-    font_candidates = ['Hiragino Sans', 'Hiragino Kaku Gothic Pro', 'Arial Unicode MS']
-    for f in font_candidates:
-        try:
-            font_manager.findfont(f, fallback_to_default=False)
-            matplotlib.rcParams['font.family'] = f
-            break
-        except:
-            continue
+    matplotlib.rcParams['axes.unicode_minus'] = False
+    return prop.get_name()
+
+font_name = setup_font()
 
 st.set_page_config(page_title="因果探索 for 経営意思決定", layout="wide")
 st.title("🔍 因果探索 for 経営意思決定")
@@ -110,7 +112,12 @@ if len(selected) >= 3 and st.button("🔍 因果探索を実行", type="primary"
         wrapped_labels = {node: textwrap.fill(str(node), 6) if len(str(node)) > 6 else str(node) for node in G.nodes()}
 
         nx.draw_networkx_nodes(G, pos, ax=ax, node_size=6000, node_color='white', edgecolors='#333333', linewidths=2.5)
-        nx.draw_networkx_labels(G, pos, labels=wrapped_labels, ax=ax, font_size=10)
+
+        # フォントを明示的に指定してラベル描画
+        font_prop = font_manager.FontProperties(fname="/tmp/fonts/NotoSansJP-Regular.ttf", size=10)
+        for node, (x, y) in pos.items():
+            label = wrapped_labels[node]
+            ax.text(x, y, label, fontproperties=font_prop, ha='center', va='center')
 
         rad = 0.2
         for idx, (u, v, w) in enumerate(edges_list):
@@ -131,7 +138,8 @@ if len(selected) >= 3 and st.button("🔍 因果探索を実行", type="primary"
             label_y = my + ny_val * rad * dist * 0.5
             ax.text(label_x, label_y, f"{w:.2f}", fontsize=9, ha='center', va='center', color=color, fontweight='bold')
 
-        ax.set_title("因果グラフ（赤=正の因果 / 青=負の因果 / 線の太さ=因果の強さ）", fontsize=15)
+        title_prop = font_manager.FontProperties(fname="/tmp/fonts/NotoSansJP-Regular.ttf", size=15)
+        ax.set_title("因果グラフ（赤=正の因果 / 青=負の因果 / 線の太さ=因果の強さ）", fontproperties=title_prop)
         ax.axis('off')
         plt.tight_layout()
         st.pyplot(fig)
