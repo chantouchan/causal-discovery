@@ -5,4 +5,3 @@ lingam
 networkx
 matplotlib
 scikit-learn
-japanize-matplotlib

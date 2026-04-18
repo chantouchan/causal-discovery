@@ -5,9 +5,26 @@ import lingam
 import networkx as nx
 import matplotlib.pyplot as plt
 import matplotlib
+from matplotlib import font_manager
 import textwrap
 import math
-import japanize_matplotlib
+import os
+
+# フォント設定（同梱のNotoSansJPを使用）
+font_path = os.path.join(os.path.dirname(__file__), "NotoSansJP-Regular.ttf")
+if os.path.exists(font_path):
+    font_manager.fontManager.addfont(font_path)
+    prop = font_manager.FontProperties(fname=font_path)
+    matplotlib.rcParams['font.family'] = prop.get_name()
+else:
+    font_candidates = ['Hiragino Sans', 'Hiragino Kaku Gothic Pro', 'Arial Unicode MS']
+    for f in font_candidates:
+        try:
+            font_manager.findfont(f, fallback_to_default=False)
+            matplotlib.rcParams['font.family'] = f
+            break
+        except:
+            continue
 
 st.set_page_config(page_title="因果探索 for 経営意思決定", layout="wide")
 st.title("🔍 因果探索 for 経営意思決定")
